@@ -1,251 +1,331 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Power out app</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
 <html lang="es">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartGym Ultimate</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PowerOut Tickets | Boletos de un solo uso</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <script src="https://unpkg.com/html5-qrcode" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
   <style>
     body {
-      background: radial-gradient(circle at top right, #111827, #000000);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #111827, #020617 60%, #000 100%);
       color: #f8fafc;
-      font-family: 'Inter', sans-serif;
       min-height: 100vh;
     }
 
-    .header-font {
-      font-family: 'Bebas Neue', cursive;
+    .card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      backdrop-filter: blur(8px);
+      border-radius: 1rem;
     }
 
-    .glass {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
+    .badge {
+      border-radius: 999px;
+      padding: 0.2rem 0.75rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
     }
 
-    .completed {
-      opacity: 0.3;
-      border-left: 4px solid #10b981 !important;
-      transform: scale(0.95);
-    }
-
-    .tab-active {
-      color: #3b82f6;
-      border-bottom: 2px solid #3b82f6;
+    #reader video {
+      border-radius: 0.75rem;
     }
   </style>
 </head>
-
-<body class="pb-32">
-
-  <header class="p-6 pt-10 flex justify-between items-end">
-    <div>
-      <h1 class="header-font text-5xl tracking-widest uppercase italic leading-none">Power<span class="text-blue-500">Out</span></h1>
-      <p class="text-blue-400 text-xs font-bold tracking-tighter uppercase mt-1">Ultimate Training System</p>
-    </div>
-    <div class="text-right">
-      <span id="progress-count" class="text-2xl font-black italic">0</span>
-      <p class="text-[10px] text-slate-500 uppercase">Ejercicios Hoy</p>
-    </div>
-  </header>
-
-  <main class="px-6">
-    <div id="selector-view">
-      <div class="flex gap-4 mb-6 overflow-x-auto pb-2 no-scrollbar">
-        <span class="tab-active whitespace-nowrap pb-1 text-sm font-bold uppercase tracking-widest">Todos los Planes</span>
+<body class="pb-10">
+  <main class="max-w-3xl mx-auto px-4 py-6 space-y-5">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-black tracking-tight">🎟️ PowerOut Tickets</h1>
+        <p class="text-slate-300 text-sm">Crea y valida boletos únicos para acceso de un solo uso (iPhone y Android).</p>
       </div>
-
-      <div id="plans-list" class="grid grid-cols-1 gap-4">
+      <div class="text-right">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Totales</p>
+        <p id="total-counter" class="text-2xl font-extrabold">0</p>
       </div>
-    </div>
+    </header>
 
-    <div id="detail-view" class="hidden animate-in fade-in duration-300">
-      <button onclick="goBack()" class="mb-6 text-slate-400 text-sm uppercase tracking-widest font-bold">
-        <i class="fas fa-chevron-left mr-1"></i> Volver
-      </button>
-      <div id="routine-header" class="mb-6"></div>
-      <div id="exercises-container" class="space-y-3"></div>
-    </div>
+    <nav class="card p-2 grid grid-cols-2 gap-2">
+      <button id="tab-create" class="px-3 py-2 rounded-lg font-semibold bg-blue-600">Crear boletos</button>
+      <button id="tab-validate" class="px-3 py-2 rounded-lg font-semibold bg-slate-800">Validar acceso</button>
+    </nav>
+
+    <section id="create-view" class="space-y-4">
+      <article class="card p-4 space-y-3">
+        <h2 class="text-xl font-bold">Nuevo boleto</h2>
+        <form id="ticket-form" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <label class="space-y-1 text-sm">
+            <span class="text-slate-300">Evento</span>
+            <input required name="eventName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" placeholder="Concierto Primavera" />
+          </label>
+          <label class="space-y-1 text-sm">
+            <span class="text-slate-300">Asistente</span>
+            <input required name="holderName" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" placeholder="María Pérez" />
+          </label>
+          <label class="space-y-1 text-sm">
+            <span class="text-slate-300">Tipo de acceso</span>
+            <select name="accessType" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2">
+              <option>General</option>
+              <option>VIP</option>
+              <option>Prensa</option>
+              <option>Staff</option>
+            </select>
+          </label>
+          <label class="space-y-1 text-sm">
+            <span class="text-slate-300">Fecha del evento</span>
+            <input required type="date" name="eventDate" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" />
+          </label>
+          <button class="md:col-span-2 bg-emerald-600 hover:bg-emerald-500 transition rounded-lg py-2.5 font-bold">Generar boleto único</button>
+        </form>
+      </article>
+
+      <article class="card p-4">
+        <h2 class="text-lg font-bold mb-3">Boletos emitidos</h2>
+        <div id="tickets-list" class="space-y-3"></div>
+      </article>
+    </section>
+
+    <section id="validate-view" class="hidden space-y-4">
+      <article class="card p-4 space-y-3">
+        <h2 class="text-xl font-bold">Escáner QR (entrada)</h2>
+        <p class="text-sm text-slate-300">Permite cámara para validar el boleto. Si no funciona, pega el token manualmente.</p>
+
+        <div id="reader" class="overflow-hidden"></div>
+
+        <form id="manual-validate-form" class="space-y-2">
+          <label class="space-y-1 text-sm block">
+            <span class="text-slate-300">Token manual</span>
+            <textarea id="manual-token" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2" placeholder='{"id":"..."}'></textarea>
+          </label>
+          <button type="submit" class="bg-blue-600 hover:bg-blue-500 transition rounded-lg py-2 px-4 font-semibold">Validar token</button>
+        </form>
+      </article>
+
+      <article class="card p-4">
+        <h2 class="text-lg font-bold mb-3">Resultado de validación</h2>
+        <div id="validation-result" class="text-sm text-slate-300">Aún no se ha validado ningún boleto.</div>
+      </article>
+    </section>
   </main>
 
-  <div id="timer-modal" class="fixed bottom-24 left-6 right-6 glass p-6 hidden z-50 border-blue-500 shadow-[0_0_30px_rgba(59,130,246,0.3)]">
-    <div class="flex justify-between items-center mb-2 font-bold text-xs text-blue-400 uppercase tracking-widest">
-      <span>Descanso Activo</span>
-      <span id="timer-display">01:00</span>
-    </div>
-    <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
-      <div id="timer-bar" class="bg-blue-500 h-full w-full"></div>
-    </div>
-  </div>
-
-  <nav class="fixed bottom-6 left-6 right-6 h-16 glass rounded-3xl flex items-center justify-around shadow-2xl z-40">
-    <button onclick="goBack()" class="text-blue-500"><i class="fas fa-th-large text-xl"></i></button>
-    <button onclick="resetProgress()" class="text-slate-500"><i class="fas fa-redo-alt text-xl"></i></button>
-    <button class="text-slate-500"><i class="fas fa-user text-xl"></i></button>
-  </nav>
-
   <script>
-    const planes = [{
-        id: 1,
-        nombre: "Espalda (Back)",
-        meta: "V-Taper y Fuerza",
-        img: "https://images.unsplash.com/photo-1603287611630-d645505294a7?w=400",
-        exs: ["Dominadas", "Remo con Barra", "Jalón al Pecho", "Remo en Polea Baja", "Pull-over con mancuerna"]
-      },
-      {
-        id: 2,
-        nombre: "Pecho (Chest)",
-        meta: "Volumen Pectoral",
-        img: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400",
-        exs: ["Press Banca Plano", "Press Inclinado", "Aperturas", "Fondos en Paralelas", "Flexiones Explosivas"]
-      },
-      {
-        id: 3,
-        nombre: "Bíceps & Tríceps",
-        meta: "Brazos de Acero",
-        img: "https://images.unsplash.com/photo-1581009146145-b5ef03a7403f?w=400",
-        exs: ["Curl Barra Z", "Martillos", "Extensión Tríceps Polea", "Press Francés", "Concentrado"]
-      },
-      {
-        id: 4,
-        nombre: "Hombros (Shoulders)",
-        meta: "Ancho y Definición",
-        img: "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=400",
-        exs: ["Press Militar", "Elevaciones Laterales", "Face-Pulls", "Pájaros (Posterior)"]
-      },
-      {
-        id: 5,
-        nombre: "Cuádriceps & Glúteo",
-        meta: "Potencia Inferior",
-        img: "https://images.unsplash.com/photo-1574680096145-d05b474e2158?w=400",
-        exs: ["Sentadilla Libre", "Prensa 45°", "Hip Thrust", "Zancadas", "Extensiones"]
-      },
-      {
-        id: 6,
-        nombre: "Abdominales (ABS)",
-        meta: "Core de Hierro",
-        img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400",
-        exs: ["Rueda Abdominal", "Elevación de Piernas", "Plancha Frontal", "Crunch con Cable"]
-      },
-      {
-        id: 7,
-        nombre: "Running (Correr)",
-        meta: "Resistencia Cardio",
-        img: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=400",
-        exs: ["Calentamiento 5min", "Intervalos 30s Sprint", "Intervalos 1min Trote", "Carrera Continua 15min"]
-      },
-      {
-        id: 8,
-        nombre: "Calistenia",
-        meta: "Control Corporal",
-        img: "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=400",
-        exs: ["Muscle Ups", "L-Sit Hold", "Chin Ups", "Flexiones de Pica", "Skin the Cat"]
+    const STORAGE_KEY = 'powerout_unique_tickets_v1';
+    const SECRET_KEY = 'powerout-secret-seed';
+
+    let ticketDB = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    let qrScanner = null;
+
+    const els = {
+      totalCounter: document.getElementById('total-counter'),
+      ticketsList: document.getElementById('tickets-list'),
+      ticketForm: document.getElementById('ticket-form'),
+      validationResult: document.getElementById('validation-result'),
+      manualValidateForm: document.getElementById('manual-validate-form'),
+      manualToken: document.getElementById('manual-token'),
+      createView: document.getElementById('create-view'),
+      validateView: document.getElementById('validate-view'),
+      tabCreate: document.getElementById('tab-create'),
+      tabValidate: document.getElementById('tab-validate')
+    };
+
+    const formatDateTime = (isoString) => new Date(isoString).toLocaleString('es-MX', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+
+    async function sha256(text) {
+      const bytes = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', bytes);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ticketDB));
+      els.totalCounter.textContent = String(ticketDB.length);
+    }
+
+    function ticketBadgeClass(status) {
+      if (status === 'used') return 'bg-rose-900 text-rose-200';
+      return 'bg-emerald-900 text-emerald-200';
+    }
+
+    function renderTickets() {
+      if (!ticketDB.length) {
+        els.ticketsList.innerHTML = '<p class="text-sm text-slate-400">Todavía no hay boletos generados.</p>';
+        return;
       }
-    ];
-    let db = JSON.parse(localStorage.getItem('gym_pro_db')) || {};
 
-    function renderPlans() {
-      const list = document.getElementById('plans-list');
-      list.innerHTML = planes.map(p => `
-                <div class="glass overflow-hidden relative h-28" onclick="openRoutine(${p.id})">
-                    <img src="${p.img}" class="w-full h-full object-cover opacity-20 absolute inset-0 -z-10">
-                    <div class="p-5 flex flex-col justify-center h-full">
-                        <h3 class="text-xl font-bold header-font uppercase tracking-wider">${p.nombre}</h3>
-                        <p class="text-blue-400 text-[10px] font-bold uppercase tracking-widest">${p.meta}</p>
-                    </div>
-                </div>`).join('');
-      updateProgressCount();
-    }
+      els.ticketsList.innerHTML = ticketDB.map(ticket => `
+        <article class="bg-slate-900/70 border border-slate-700 rounded-lg p-3 space-y-2">
+          <div class="flex justify-between gap-2 items-start">
+            <div>
+              <p class="font-bold">${ticket.eventName}</p>
+              <p class="text-xs text-slate-300">${ticket.holderName} · ${ticket.accessType}</p>
+            </div>
+            <span class="badge ${ticketBadgeClass(ticket.status)}">${ticket.status === 'used' ? 'Usado' : 'Disponible'}</span>
+          </div>
+          <p class="text-xs text-slate-400">ID: ${ticket.id}</p>
+          <p class="text-xs text-slate-400">Creado: ${formatDateTime(ticket.createdAt)}</p>
+          <div id="qr-${ticket.id}" class="bg-white p-2 rounded w-fit"></div>
+          ${ticket.usedAt ? `<p class="text-xs text-rose-300 font-semibold">Usado en: ${formatDateTime(ticket.usedAt)}</p>` : ''}
+        </article>
+      `).join('');
 
-    function openRoutine(id) {
-      const plan = planes.find(p => p.id === id);
-      document.getElementById('selector-view').classList.add('hidden');
-      document.getElementById('detail-view').classList.remove('hidden');
-      document.getElementById('routine-header').innerHTML = `
-                <h2 class="header-font text-5xl italic uppercase leading-tight">${plan.nombre}</h2>
-                <div class="h-1 w-20 bg-blue-600 mt-2"></div>
-            `;
-      document.getElementById('exercises-container').innerHTML = plan.exs.map((ex) => {
-        const isDone = db[ex] ? 'completed' : '';
-        return `
-                <div id="ex-${ex}" class="glass p-5 flex justify-between items-center transition ${isDone}">
-                    <span class="font-bold text-sm uppercase">${ex}</span>
-                    <button onclick="completeExercise('${ex}')" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center bg-white/5 hover:bg-blue-600 transition">
-                        <i class="fas fa-check"></i>
-                    </button>
-                </div>`;
-      }).join('');
-      window.scrollTo(0, 0);
-    }
-
-    function completeExercise(name) {
-      const el = document.getElementById(`ex-${name}`);
-      if (!db[name]) {
-        db[name] = true;
-        el.classList.add('completed');
-        startTimer();
-      } else {
-        delete db[name];
-        el.classList.remove('completed');
-      }
-      localStorage.setItem('gym_pro_db', JSON.stringify(db));
-      updateProgressCount();
-    }
-    let timerId;
-
-    function startTimer() {
-      clearInterval(timerId);
-      let time = 60;
-      document.getElementById('timer-modal').classList.remove('hidden');
-      timerId = setInterval(() => {
-        time--;
-        document.getElementById('timer-display').innerText = `00:${time < 10 ? '0'+time : time}`;
-        document.getElementById('timer-bar').style.width = (time / 60) * 100 + "%";
-        if (time <= 0) {
-          clearInterval(timerId);
-          document.getElementById('timer-modal').classList.add('hidden');
+      ticketDB.forEach(ticket => {
+        const container = document.getElementById(`qr-${ticket.id}`);
+        if (container && !container.dataset.rendered) {
+          new QRCode(container, {
+            text: JSON.stringify({ id: ticket.id, signature: ticket.signature }),
+            width: 100,
+            height: 100,
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          container.dataset.rendered = '1';
         }
-      }, 1000);
+      });
     }
 
-    function updateProgressCount() {
-      document.getElementById('progress-count').innerText = Object.keys(db).length;
+    async function createTicket(formData) {
+      const rawId = crypto.randomUUID();
+      const base = `${rawId}|${formData.eventName}|${formData.holderName}|${SECRET_KEY}`;
+      const signature = await sha256(base);
+
+      const ticket = {
+        id: rawId,
+        signature,
+        eventName: formData.eventName.trim(),
+        holderName: formData.holderName.trim(),
+        accessType: formData.accessType,
+        eventDate: formData.eventDate,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        usedAt: null
+      };
+
+      ticketDB.unshift(ticket);
+      saveDB();
+      renderTickets();
+      return ticket;
     }
 
-    function resetProgress() {
-      if (confirm("¿Quieres reiniciar el progreso de hoy?")) {
-        db = {};
-        localStorage.setItem('gym_pro_db', JSON.stringify(db));
-        location.reload();
+    async function validatePayload(payload) {
+      const ticket = ticketDB.find(t => t.id === payload.id);
+
+      if (!ticket) {
+        return { ok: false, message: '❌ Boleto inexistente. No está registrado en este dispositivo.' };
+      }
+
+      const expected = await sha256(`${ticket.id}|${ticket.eventName}|${ticket.holderName}|${SECRET_KEY}`);
+      if (payload.signature !== expected) {
+        return { ok: false, message: '❌ Firma inválida. El boleto parece alterado.' };
+      }
+
+      if (ticket.status === 'used') {
+        return { ok: false, message: `⛔ Boleto ya utilizado (${formatDateTime(ticket.usedAt)}).` };
+      }
+
+      ticket.status = 'used';
+      ticket.usedAt = new Date().toISOString();
+      saveDB();
+      renderTickets();
+
+      return {
+        ok: true,
+        message: `✅ Acceso permitido para ${ticket.holderName} (${ticket.accessType}) en ${ticket.eventName}.`
+      };
+    }
+
+    async function handleValidation(rawToken) {
+      try {
+        const payload = JSON.parse(rawToken);
+        if (!payload.id || !payload.signature) {
+          throw new Error('Token sin campos obligatorios.');
+        }
+
+        const result = await validatePayload(payload);
+        els.validationResult.textContent = result.message;
+        els.validationResult.className = result.ok ? 'text-sm text-emerald-300 font-semibold' : 'text-sm text-rose-300 font-semibold';
+      } catch (error) {
+        els.validationResult.textContent = `❌ Token no válido: ${error.message}`;
+        els.validationResult.className = 'text-sm text-rose-300 font-semibold';
       }
     }
 
-    function goBack() {
-      document.getElementById('selector-view').classList.remove('hidden');
-      document.getElementById('detail-view').classList.add('hidden');
-      renderPlans();
+    function activateTab(mode) {
+      const isCreate = mode === 'create';
+      els.createView.classList.toggle('hidden', !isCreate);
+      els.validateView.classList.toggle('hidden', isCreate);
+      els.tabCreate.className = `px-3 py-2 rounded-lg font-semibold ${isCreate ? 'bg-blue-600' : 'bg-slate-800'}`;
+      els.tabValidate.className = `px-3 py-2 rounded-lg font-semibold ${isCreate ? 'bg-slate-800' : 'bg-blue-600'}`;
+
+      if (!isCreate) startScanner();
+      else stopScanner();
     }
-    renderPlans();
+
+    async function onScanSuccess(decodedText) {
+      await handleValidation(decodedText);
+    }
+
+    async function startScanner() {
+      if (!window.Html5Qrcode) {
+        els.validationResult.textContent = '⚠️ No se pudo cargar la librería de escáner.';
+        return;
+      }
+
+      if (qrScanner) return;
+      qrScanner = new Html5Qrcode('reader');
+
+      try {
+        await qrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 8, qrbox: 220 },
+          onScanSuccess,
+          () => {}
+        );
+      } catch (error) {
+        els.validationResult.textContent = `⚠️ No se pudo iniciar cámara: ${error.message}`;
+        els.validationResult.className = 'text-sm text-amber-300 font-semibold';
+      }
+    }
+
+    async function stopScanner() {
+      if (qrScanner?.isScanning) {
+        await qrScanner.stop();
+        await qrScanner.clear();
+      }
+      qrScanner = null;
+      document.getElementById('reader').innerHTML = '';
+    }
+
+    els.ticketForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = Object.fromEntries(new FormData(event.currentTarget).entries());
+      const ticket = await createTicket(formData);
+      event.currentTarget.reset();
+      els.validationResult.textContent = `🎫 Boleto ${ticket.id.slice(0, 8)}... generado correctamente.`;
+      els.validationResult.className = 'text-sm text-blue-300 font-semibold';
+    });
+
+    els.manualValidateForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const token = els.manualToken.value.trim();
+      if (!token) {
+        els.validationResult.textContent = '❌ Pega un token para validar.';
+        els.validationResult.className = 'text-sm text-rose-300 font-semibold';
+        return;
+      }
+      await handleValidation(token);
+    });
+
+    els.tabCreate.addEventListener('click', () => activateTab('create'));
+    els.tabValidate.addEventListener('click', () => activateTab('validate'));
+
+    saveDB();
+    renderTickets();
   </script>
 </body>
-
-</html>
-    
-  </body>
-  
 </html>
