@@ -1,251 +1,551 @@
 <!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="UTF-8">
-    <title>Power out app</title>
-    
-
-  </head>
-    
-  <body>
-  <!DOCTYPE html>
 <html lang="es">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SmartGym Ultimate</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-  <style>
-    body {
-      background: radial-gradient(circle at top right, #111827, #000000);
-      color: #f8fafc;
-      font-family: 'Inter', sans-serif;
-      min-height: 100vh;
-    }
-
-    .header-font {
-      font-family: 'Bebas Neue', cursive;
-    }
-
-    .glass {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
-    }
-
-    .completed {
-      opacity: 0.3;
-      border-left: 4px solid #10b981 !important;
-      transform: scale(0.95);
-    }
-
-    .tab-active {
-      color: #3b82f6;
-      border-bottom: 2px solid #3b82f6;
-    }
-  </style>
-</head>
-
-<body class="pb-32">
-
-  <header class="p-6 pt-10 flex justify-between items-end">
-    <div>
-      <h1 class="header-font text-5xl tracking-widest uppercase italic leading-none">Power<span class="text-blue-500">Out</span></h1>
-      <p class="text-blue-400 text-xs font-bold tracking-tighter uppercase mt-1">Ultimate Training System</p>
-    </div>
-    <div class="text-right">
-      <span id="progress-count" class="text-2xl font-black italic">0</span>
-      <p class="text-[10px] text-slate-500 uppercase">Ejercicios Hoy</p>
-    </div>
-  </header>
-
-  <main class="px-6">
-    <div id="selector-view">
-      <div class="flex gap-4 mb-6 overflow-x-auto pb-2 no-scrollbar">
-        <span class="tab-active whitespace-nowrap pb-1 text-sm font-bold uppercase tracking-widest">Todos los Planes</span>
-      </div>
-
-      <div id="plans-list" class="grid grid-cols-1 gap-4">
-      </div>
-    </div>
-
-    <div id="detail-view" class="hidden animate-in fade-in duration-300">
-      <button onclick="goBack()" class="mb-6 text-slate-400 text-sm uppercase tracking-widest font-bold">
-        <i class="fas fa-chevron-left mr-1"></i> Volver
-      </button>
-      <div id="routine-header" class="mb-6"></div>
-      <div id="exercises-container" class="space-y-3"></div>
-    </div>
-  </main>
-
-  <div id="timer-modal" class="fixed bottom-24 left-6 right-6 glass p-6 hidden z-50 border-blue-500 shadow-[0_0_30px_rgba(59,130,246,0.3)]">
-    <div class="flex justify-between items-center mb-2 font-bold text-xs text-blue-400 uppercase tracking-widest">
-      <span>Descanso Activo</span>
-      <span id="timer-display">01:00</span>
-    </div>
-    <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden">
-      <div id="timer-bar" class="bg-blue-500 h-full w-full"></div>
-    </div>
-  </div>
-
-  <nav class="fixed bottom-6 left-6 right-6 h-16 glass rounded-3xl flex items-center justify-around shadow-2xl z-40">
-    <button onclick="goBack()" class="text-blue-500"><i class="fas fa-th-large text-xl"></i></button>
-    <button onclick="resetProgress()" class="text-slate-500"><i class="fas fa-redo-alt text-xl"></i></button>
-    <button class="text-slate-500"><i class="fas fa-user text-xl"></i></button>
-  </nav>
-
-  <script>
-    const planes = [{
-        id: 1,
-        nombre: "Espalda (Back)",
-        meta: "V-Taper y Fuerza",
-        img: "https://images.unsplash.com/photo-1603287611630-d645505294a7?w=400",
-        exs: ["Dominadas", "Remo con Barra", "Jalón al Pecho", "Remo en Polea Baja", "Pull-over con mancuerna"]
-      },
-      {
-        id: 2,
-        nombre: "Pecho (Chest)",
-        meta: "Volumen Pectoral",
-        img: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400",
-        exs: ["Press Banca Plano", "Press Inclinado", "Aperturas", "Fondos en Paralelas", "Flexiones Explosivas"]
-      },
-      {
-        id: 3,
-        nombre: "Bíceps & Tríceps",
-        meta: "Brazos de Acero",
-        img: "https://images.unsplash.com/photo-1581009146145-b5ef03a7403f?w=400",
-        exs: ["Curl Barra Z", "Martillos", "Extensión Tríceps Polea", "Press Francés", "Concentrado"]
-      },
-      {
-        id: 4,
-        nombre: "Hombros (Shoulders)",
-        meta: "Ancho y Definición",
-        img: "https://images.unsplash.com/photo-1532029837206-abbe2b7620e3?w=400",
-        exs: ["Press Militar", "Elevaciones Laterales", "Face-Pulls", "Pájaros (Posterior)"]
-      },
-      {
-        id: 5,
-        nombre: "Cuádriceps & Glúteo",
-        meta: "Potencia Inferior",
-        img: "https://images.unsplash.com/photo-1574680096145-d05b474e2158?w=400",
-        exs: ["Sentadilla Libre", "Prensa 45°", "Hip Thrust", "Zancadas", "Extensiones"]
-      },
-      {
-        id: 6,
-        nombre: "Abdominales (ABS)",
-        meta: "Core de Hierro",
-        img: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=400",
-        exs: ["Rueda Abdominal", "Elevación de Piernas", "Plancha Frontal", "Crunch con Cable"]
-      },
-      {
-        id: 7,
-        nombre: "Running (Correr)",
-        meta: "Resistencia Cardio",
-        img: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=400",
-        exs: ["Calentamiento 5min", "Intervalos 30s Sprint", "Intervalos 1min Trote", "Carrera Continua 15min"]
-      },
-      {
-        id: 8,
-        nombre: "Calistenia",
-        meta: "Control Corporal",
-        img: "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?w=400",
-        exs: ["Muscle Ups", "L-Sit Hold", "Chin Ups", "Flexiones de Pica", "Skin the Cat"]
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RE: — Agencia Creativa</title>
+    <meta
+      name="description"
+      content="RE: agencia creativa editorial para marcas que quieren replantear, rediseñar y relanzar su presencia."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f8f7f3;
+        --panel: #ffffff;
+        --ink: #141414;
+        --muted: #6a6a6a;
+        --line: #e3e0d9;
+        --soft: #efede7;
+        --radius: 18px;
+        --container: min(1120px, 92vw);
       }
-    ];
-    let db = JSON.parse(localStorage.getItem('gym_pro_db')) || {};
 
-    function renderPlans() {
-      const list = document.getElementById('plans-list');
-      list.innerHTML = planes.map(p => `
-                <div class="glass overflow-hidden relative h-28" onclick="openRoutine(${p.id})">
-                    <img src="${p.img}" class="w-full h-full object-cover opacity-20 absolute inset-0 -z-10">
-                    <div class="p-5 flex flex-col justify-center h-full">
-                        <h3 class="text-xl font-bold header-font uppercase tracking-wider">${p.nombre}</h3>
-                        <p class="text-blue-400 text-[10px] font-bold uppercase tracking-widest">${p.meta}</p>
-                    </div>
-                </div>`).join('');
-      updateProgressCount();
-    }
-
-    function openRoutine(id) {
-      const plan = planes.find(p => p.id === id);
-      document.getElementById('selector-view').classList.add('hidden');
-      document.getElementById('detail-view').classList.remove('hidden');
-      document.getElementById('routine-header').innerHTML = `
-                <h2 class="header-font text-5xl italic uppercase leading-tight">${plan.nombre}</h2>
-                <div class="h-1 w-20 bg-blue-600 mt-2"></div>
-            `;
-      document.getElementById('exercises-container').innerHTML = plan.exs.map((ex) => {
-        const isDone = db[ex] ? 'completed' : '';
-        return `
-                <div id="ex-${ex}" class="glass p-5 flex justify-between items-center transition ${isDone}">
-                    <span class="font-bold text-sm uppercase">${ex}</span>
-                    <button onclick="completeExercise('${ex}')" class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center bg-white/5 hover:bg-blue-600 transition">
-                        <i class="fas fa-check"></i>
-                    </button>
-                </div>`;
-      }).join('');
-      window.scrollTo(0, 0);
-    }
-
-    function completeExercise(name) {
-      const el = document.getElementById(`ex-${name}`);
-      if (!db[name]) {
-        db[name] = true;
-        el.classList.add('completed');
-        startTimer();
-      } else {
-        delete db[name];
-        el.classList.remove('completed');
+      * {
+        box-sizing: border-box;
       }
-      localStorage.setItem('gym_pro_db', JSON.stringify(db));
-      updateProgressCount();
-    }
-    let timerId;
 
-    function startTimer() {
-      clearInterval(timerId);
-      let time = 60;
-      document.getElementById('timer-modal').classList.remove('hidden');
-      timerId = setInterval(() => {
-        time--;
-        document.getElementById('timer-display').innerText = `00:${time < 10 ? '0'+time : time}`;
-        document.getElementById('timer-bar').style.width = (time / 60) * 100 + "%";
-        if (time <= 0) {
-          clearInterval(timerId);
-          document.getElementById('timer-modal').classList.add('hidden');
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.5;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        width: var(--container);
+        margin-inline: auto;
+      }
+
+      .eyebrow {
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.16rem;
+        font-size: 0.72rem;
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .title {
+        margin: 0.7rem 0 1rem;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(2rem, 4.4vw, 3.6rem);
+        line-height: 1.05;
+        letter-spacing: -0.01em;
+      }
+
+      .copy {
+        margin: 0;
+        max-width: 58ch;
+        color: var(--muted);
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid var(--line);
+        background: color-mix(in srgb, var(--bg) 92%, transparent);
+        backdrop-filter: blur(8px);
+      }
+
+      .nav {
+        min-height: 4.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand {
+        font-weight: 700;
+        letter-spacing: 0.1em;
+      }
+
+      .links {
+        display: flex;
+        gap: 1.4rem;
+        font-size: 0.9rem;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: #f8f8f8;
+        border-radius: 999px;
+        padding: 0.72rem 1.15rem;
+        font-weight: 600;
+        transition: 0.2s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .btn-light {
+        background: transparent;
+        color: var(--ink);
+        border-color: var(--line);
+      }
+
+      section {
+        padding: 5.2rem 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      }
+
+      .hero {
+        min-height: calc(100vh - 76px);
+        display: grid;
+        align-items: center;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 2rem;
+        align-items: end;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: "Cormorant Garamond", serif;
+        font-size: clamp(3rem, 8vw, 6.4rem);
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+      }
+
+      .hero p {
+        margin: 1.2rem 0 0;
+        max-width: 48ch;
+        color: var(--muted);
+      }
+
+      .hero-actions {
+        margin-top: 2rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+      }
+
+      .concept-box {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        padding: 1.3rem;
+      }
+
+      .concept-list {
+        margin: 0.75rem 0 0;
+        padding-left: 1rem;
+        color: var(--muted);
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.2rem;
+      }
+
+      .card h3 {
+        margin: 0;
+        font-size: 1rem;
+      }
+
+      .card p {
+        margin: 0.6rem 0 0;
+        color: var(--muted);
+      }
+
+      .services .card p,
+      .why .card p,
+      .process .card p {
+        font-size: 0.95rem;
+      }
+
+      .portfolio-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .portfolio-item {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        min-height: 270px;
+        border: 1px solid var(--line);
+        background: #e8e4dc;
+      }
+
+      .portfolio-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(10%);
+      }
+
+      .portfolio-item .meta {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0.9rem 1rem;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent);
+        color: #fff;
+      }
+
+      .portfolio-item .meta strong {
+        display: block;
+        font-size: 0.98rem;
+      }
+
+      .portfolio-item .meta span {
+        font-size: 0.78rem;
+        opacity: 0.88;
+      }
+
+      .contact-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+      }
+
+      form {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 1.4rem;
+        display: grid;
+        gap: 0.75rem;
+        box-shadow: 0 10px 28px rgba(30, 27, 20, 0.06);
+      }
+
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #3b3b3b;
+        display: grid;
+        gap: 0.35rem;
+      }
+
+      input,
+      textarea,
+      select {
+        border: 1px solid #d9d6cf;
+        border-radius: 12px;
+        background: #fefefe;
+        font: inherit;
+        padding: 0.73rem 0.82rem;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .note {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+
+      footer {
+        padding: 2rem 0 2.6rem;
+      }
+
+      .foot {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      @media (max-width: 960px) {
+        .hero-grid,
+        .grid-2,
+        .portfolio-grid,
+        .contact-layout {
+          grid-template-columns: 1fr;
         }
-      }, 1000);
-    }
 
-    function updateProgressCount() {
-      document.getElementById('progress-count').innerText = Object.keys(db).length;
-    }
+        .links {
+          display: none;
+        }
 
-    function resetProgress() {
-      if (confirm("¿Quieres reiniciar el progreso de hoy?")) {
-        db = {};
-        localStorage.setItem('gym_pro_db', JSON.stringify(db));
-        location.reload();
+        .hero {
+          min-height: auto;
+        }
+
+        section {
+          padding: 4rem 0;
+        }
       }
-    }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="container nav">
+        <a class="brand" href="#inicio">RE:</a>
+        <nav class="links" aria-label="Navegación principal">
+          <a href="#servicios">Servicios</a>
+          <a href="#portafolio">Portafolio</a>
+          <a href="#proceso">Proceso</a>
+          <a href="#contacto">Contacto</a>
+        </nav>
+        <a class="btn" href="#contacto">Empezar proyecto</a>
+      </div>
+    </header>
 
-    function goBack() {
-      document.getElementById('selector-view').classList.remove('hidden');
-      document.getElementById('detail-view').classList.add('hidden');
-      renderPlans();
-    }
-    renderPlans();
-  </script>
-</body>
+    <main>
+      <section class="hero" id="inicio">
+        <div class="container hero-grid">
+          <div>
+            <p class="eyebrow">Todo comienza con RE:</p>
+            <h1>Reimagina.<br />Rediseña.<br />Relanza.</h1>
+            <p>
+              Agencia creativa para marcas que quieren una presencia clara,
+              contemporánea y memorable.
+            </p>
+            <div class="hero-actions">
+              <a class="btn" href="#portafolio">Ver portafolio</a>
+              <a class="btn btn-light" href="#contacto">Solicitar propuesta</a>
+            </div>
+          </div>
+          <aside class="concept-box">
+            <p class="eyebrow">Concepto</p>
+            <ul class="concept-list">
+              <li>Replantear estrategia.</li>
+              <li>Rediseñar identidad.</li>
+              <li>Reinventar impacto.</li>
+            </ul>
+          </aside>
+        </div>
+      </section>
 
-</html>
-    
+      <section id="quienes">
+        <div class="container">
+          <p class="eyebrow">Quiénes somos</p>
+          <h2 class="title">Diseño editorial con criterio estratégico.</h2>
+          <p class="copy">
+            En RE: unimos dirección creativa y visión de negocio para construir
+            marcas sólidas, elegantes y listas para crecer.
+          </p>
+        </div>
+      </section>
+
+      <section class="services" id="servicios">
+        <div class="container">
+          <p class="eyebrow">Servicios</p>
+          <h2 class="title">Lo esencial para elevar tu marca.</h2>
+          <div class="grid-2">
+            <article class="card">
+              <h3>Branding e identidad visual</h3>
+              <p>Sistema visual completo y consistente.</p>
+            </article>
+            <article class="card">
+              <h3>Estrategia creativa</h3>
+              <p>Posicionamiento, narrativa y dirección de marca.</p>
+            </article>
+            <article class="card">
+              <h3>Diseño para redes</h3>
+              <p>Piezas y templates con lenguaje visual propio.</p>
+            </article>
+            <article class="card">
+              <h3>Lanzamiento de marca</h3>
+              <p>Concepto y ejecución para salir con fuerza.</p>
+            </article>
+            <article class="card">
+              <h3>Dirección creativa + campañas</h3>
+              <p>Ideas visuales con impacto comercial.</p>
+            </article>
+            <article class="card">
+              <h3>Naming y concepto</h3>
+              <p>Nombres y territorios de marca con intención.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="process" id="proceso">
+        <div class="container">
+          <p class="eyebrow">Proceso</p>
+          <h2 class="title">Simple, preciso y colaborativo.</h2>
+          <div class="grid-2">
+            <article class="card">
+              <h3>01 · Diagnóstico</h3>
+              <p>Analizamos marca, contexto y objetivo.</p>
+            </article>
+            <article class="card">
+              <h3>02 · Dirección</h3>
+              <p>Definimos concepto y sistema creativo.</p>
+            </article>
+            <article class="card">
+              <h3>03 · Diseño</h3>
+              <p>Construimos identidad y piezas clave.</p>
+            </article>
+            <article class="card">
+              <h3>04 · Lanzamiento</h3>
+              <p>Implementamos y dejamos guía de uso.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="portafolio">
+        <div class="container">
+          <p class="eyebrow">Portafolio</p>
+          <h2 class="title">Proyectos destacados.</h2>
+          <div class="portfolio-grid">
+            <article class="portfolio-item">
+              <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1200&q=80" alt="Proyecto de identidad para marca de moda" />
+              <div class="meta">
+                <strong>ÁTICA Studio</strong>
+                <span>Branding & dirección visual</span>
+              </div>
+            </article>
+            <article class="portfolio-item">
+              <img src="https://images.unsplash.com/photo-1497215842964-222b430dc094?auto=format&fit=crop&w=1200&q=80" alt="Proyecto de branding para estudio creativo" />
+              <div class="meta">
+                <strong>NOVA Interiors</strong>
+                <span>Rebranding & lanzamiento</span>
+              </div>
+            </article>
+            <article class="portfolio-item">
+              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=1200&q=80" alt="Proyecto de campaña editorial para startup" />
+              <div class="meta">
+                <strong>MAREA Lab</strong>
+                <span>Estrategia & campaña</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="why" id="porque">
+        <div class="container">
+          <p class="eyebrow">Por qué RE:</p>
+          <h2 class="title">Menos ruido. Más intención.</h2>
+          <div class="grid-2">
+            <article class="card">
+              <h3>Visión estratégica</h3>
+              <p>Cada decisión de diseño tiene objetivo.</p>
+            </article>
+            <article class="card">
+              <h3>Estética premium</h3>
+              <p>Lenguaje visual limpio, editorial y distintivo.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacto">
+        <div class="container contact-layout">
+          <div>
+            <p class="eyebrow">Contacto</p>
+            <h2 class="title">Hablemos de tu próxima versión.</h2>
+            <p class="copy">Cuéntanos tu proyecto y te responderemos con una ruta inicial.</p>
+            <p class="copy" style="margin-top: 1rem">
+              hola@re-agencia.com<br />+1 (555) 123-4567
+            </p>
+          </div>
+
+          <form id="lead-form">
+            <label>
+              Nombre
+              <input type="text" name="name" placeholder="Tu nombre" required />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" placeholder="tu@email.com" required />
+            </label>
+            <label>
+              Servicio
+              <select name="service" required>
+                <option value="">Selecciona</option>
+                <option>Branding e identidad visual</option>
+                <option>Estrategia creativa</option>
+                <option>Lanzamiento de marca</option>
+                <option>Dirección creativa</option>
+              </select>
+            </label>
+            <label>
+              Mensaje
+              <textarea name="message" placeholder="¿Qué quieres replantear o relanzar?" required></textarea>
+            </label>
+            <button class="btn" type="submit">Enviar consulta</button>
+            <p class="note" id="form-note">Respuesta en 24-48 horas hábiles.</p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container foot">
+        <span>© <span id="year"></span> RE: Creative Agency.</span>
+        <span><a href="#inicio">Inicio</a> · <a href="#portafolio">Portafolio</a> · <a href="#contacto">Contacto</a></span>
+      </div>
+    </footer>
+
+    <script>
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      const form = document.getElementById("lead-form");
+      const note = document.getElementById("form-note");
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        note.textContent = "Gracias. Tu mensaje fue enviado correctamente.";
+        note.style.color = "#2e7d4c";
+        form.reset();
+      });
+    </script>
   </body>
-  
 </html>
